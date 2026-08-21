@@ -2,6 +2,9 @@
 
 [![Build Status](https://travis-ci.org/DavidWittman/ansible-redis.svg?branch=master)](https://travis-ci.org/DavidWittman/ansible-redis) [![Ansible Galaxy](https://img.shields.io/badge/galaxy-DavidWittman.redis-blue.svg?style=flat)](https://galaxy.ansible.com/detail#/role/730)
 
+Ansible role that builds Redis (and Redis Sentinel) from source and configures it as a system
+service. For architecture, the file layout, and CI/test commands, see [AGENTS.md](AGENTS.md).
+
  - Requires Ansible 1.8.0+
  - Compatible with most versions of Ubuntu/Debian and RHEL/CentOS 6.x
 
@@ -17,6 +20,8 @@
   2. [Install from local tarball](#install-from-local-tarball)
   3. [Building 32-bit binaries](#building-32-bit-binaries)
  4. [Role Variables](#role-variables)
+ 5. [Facts](#facts)
+ 6. [Development](#development)
 
 ## Installation
 
@@ -236,6 +241,9 @@ redis_service_name: "redis_{{ redis_port }}"
 redis_bind: 0.0.0.0
 redis_port: 6379
 redis_password: false
+# Slave replication options
+redis_min_slaves_to_write: 0
+redis_min_slaves_max_lag: 10
 redis_tcp_backlog: 511
 redis_tcp_keepalive: 0
 # Max connected clients at a time
@@ -282,6 +290,9 @@ redis_save:
   - 900 1
   - 300 10
   - 60 10000
+redis_stop_writes_on_bgsave_error: "yes"
+redis_rdbcompression: "yes"
+redis_rdbchecksum: "yes"
 redis_appendonly: "no"
 redis_appendfilename: "appendonly.aof"
 redis_appendfsync: "everysec"
@@ -323,3 +334,8 @@ The following facts are accessible in your inventory or tasks outside of this ro
 - `{{ ansible_local.redis.sentinel_monitors }}`
 
 To disable these facts, set `redis_local_facts` to a false value.
+
+## Development
+
+See [AGENTS.md](AGENTS.md#commands) for the CI and Test Kitchen commands, and
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
